@@ -5,3 +5,19 @@ on: [push, pull_request, workflow_dispatch]
 jobs:
   build:
     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3
+
+  repackage:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download original artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: ./firmware_files
+
+      - name: Upload renamed artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ github.run_number }}-${{ github.head_ref || github.ref_name }}
+          path: ./firmware_files/*
